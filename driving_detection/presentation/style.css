@@ -1,0 +1,308 @@
+:root {
+  --ink: #191919;
+  --muted: #666666;
+  --line: #e3e3e3;
+  --wash: #f6f7f9;
+  --sign: #257de0;
+  --light: #f47230;
+  /* One spacing step used between all blocks of a slide. */
+  --gap: 0.9rem;
+}
+
+/* ---------- Page: the title stays on top, the body is centred below it. */
+
+.slidev-layout {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2.6rem 1.9rem;
+  font-family: system-ui, -apple-system, "Segoe UI", "DejaVu Sans", sans-serif;
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.slidev-layout h1 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.slidev-layout h3 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+}
+
+.slidev-layout p,
+.slidev-layout ul {
+  margin: 0;
+}
+
+.slidev-layout ul {
+  padding-left: 1.1rem;
+}
+
+.slidev-layout li {
+  line-height: 1.45;
+  margin: 0.15rem 0;
+}
+
+.slidev-layout img {
+  display: block;
+}
+
+.kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap);
+  padding-top: var(--gap);
+}
+
+/* ---------- Title slide. */
+
+.slidev-layout.cover {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.slidev-layout.cover h1 {
+  font-size: 2rem;
+}
+.slidev-layout.cover .subtitle {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-top: 0.6rem;
+  /* The default theme fades a paragraph that follows the title. */
+  opacity: 1;
+}
+.slidev-layout.cover img {
+  height: 290px;
+  border-radius: 6px;
+  margin: 1.3rem auto 1.1rem;
+}
+.slidev-layout.cover .author {
+  font-size: 0.95rem;
+}
+
+/* ---------- Layout helpers. */
+
+.cols,
+.grid2,
+.grid3,
+.grid4 {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.cols { align-items: center; }
+.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* ---------- Pictures. */
+
+figure {
+  margin: 0;
+}
+
+figure img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+figcaption {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 0.3rem;
+}
+
+figcaption b {
+  color: var(--ink);
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* Pictures of different shapes shown in frames of one size. */
+.equal .frame {
+  height: 165px;
+  display: flex;
+  justify-content: center;
+  background: #202020;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.equal .frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.equal .frame img.pixelated {
+  width: auto;
+}
+
+.crops {
+  display: grid;
+  grid-template-columns: 6.5rem 640px;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem var(--gap);
+}
+
+.features {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.6rem;
+}
+.features img {
+  height: 170px;
+  width: auto;
+  margin: 0 auto;
+}
+
+/* ---------- Text blocks. */
+
+.card,
+.stat,
+.note {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.note {
+  border-left: 3px solid var(--sign);
+}
+
+.stat {
+  text-align: center;
+}
+.stat .value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat .label {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.classes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.classes i,
+.legend i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  margin-right: 0.4rem;
+  vertical-align: -0.05rem;
+}
+
+.legend {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-align: center;
+}
+.legend span {
+  margin: 0 0.6rem;
+}
+
+/* ---------- Flow diagrams made of boxes and arrows. */
+
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+.flow .box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  border: 1.5px solid #c2c2c2;
+  border-radius: 6px;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  text-align: center;
+}
+.flow .box b {
+  font-size: 0.82rem;
+}
+.flow .box.sign { border-color: var(--sign); background: #eef5fd; }
+.flow .box.light { border-color: var(--light); background: #fef2ea; }
+.flow .arrow {
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+.flow .branches {
+  flex: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ---------- Tables and code. */
+
+.slidev-layout table {
+  font-size: 0.78rem;
+  width: 100%;
+  margin: 0;
+}
+.slidev-layout th,
+.slidev-layout td {
+  padding: 0.3rem 0.5rem;
+  line-height: 1.35;
+}
+.slidev-layout td.num,
+.slidev-layout th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.body p + p,
+.body table + p {
+  margin-top: 0.5rem;
+}
+
+.slidev-layout pre.shiki,
+.slidev-layout .slidev-code {
+  font-size: 0.62rem !important;
+  line-height: 1.45 !important;
+  padding: 0.6rem 0.7rem !important;
+  margin: 0 !important;
+  min-height: 150px;
+}

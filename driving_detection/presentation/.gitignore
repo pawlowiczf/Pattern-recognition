@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.pdf
+__pycache__/
+.slidev/
+components.d.ts

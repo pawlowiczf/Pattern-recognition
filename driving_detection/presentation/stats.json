@@ -1,0 +1,202 @@
+{
+ "groups": {
+  "all": 42110,
+  "dev": 4211,
+  "train_images": 62818,
+  "dev_images": 7045
+ },
+ "raw": {
+  "train_json_mb": 1451,
+  "val_json_mb": 208,
+  "cache_mb": 37,
+  "categories_in_first": {
+   "traffic light": 2,
+   "traffic sign": 3,
+   "car": 2,
+   "drivable area": 1,
+   "lane": 3
+  },
+  "train_records": 69863,
+  "val_records": 10000
+ },
+ "tiny_size": [
+  11,
+  20
+ ],
+ "splits": {
+  "train": {
+   "images": 1000,
+   "boxes": 5898,
+   "classes": [
+    3439,
+    565,
+    55,
+    1097,
+    742
+   ]
+  },
+  "dev": {
+   "images": 500,
+   "boxes": 2996,
+   "classes": [
+    1716,
+    340,
+    20,
+    509,
+    411
+   ]
+  },
+  "test": {
+   "images": 1000,
+   "boxes": 6095,
+   "classes": [
+    3516,
+    570,
+    57,
+    1139,
+    813
+   ]
+  }
+ },
+ "train_part": {
+  "images": 62818,
+  "empty": 7244,
+  "boxes": 382674,
+  "degenerate": 30,
+  "signs": 215102,
+  "lights": 167542,
+  "dashboard_boxes": 6
+ },
+ "sign_example": {
+  "contours": 2208,
+  "candidates": 742,
+  "gt": 9,
+  "gt_hit": 4
+ },
+ "light_example": {
+  "blobs": 11,
+  "candidates": 86,
+  "best_iou": 0.78,
+  "blob_iou": 0.12,
+  "gt_size": [
+   20,
+   45
+  ]
+ },
+ "features": {
+  "light_hog": 756,
+  "light_total": 818
+ },
+ "labels_example": {
+  "pos": 2,
+  "skip": 2,
+  "neg_image": 69
+ },
+ "nms_example": {
+  "all": 86,
+  "thr": 10,
+  "nms": 8
+ },
+ "test": {
+  "traffic_sign": {
+   "tp": 419,
+   "fp": 4555,
+   "fn": 3097,
+   "precision": 0.08423803779654201,
+   "recall": 0.11916951080773606,
+   "f1": 0.09870435806831568
+  },
+  "traffic_light": {
+   "tp": 441,
+   "fp": 1980,
+   "fn": 2138,
+   "precision": 0.1821561338289963,
+   "recall": 0.1709965102753005,
+   "f1": 0.1764
+  }
+ },
+ "confusion": [
+  [
+   52,
+   7,
+   0,
+   0
+  ],
+  [
+   5,
+   5,
+   0,
+   0
+  ],
+  [
+   1,
+   1,
+   362,
+   0
+  ],
+  [
+   1,
+   6,
+   1,
+   0
+  ]
+ ],
+ "dev": {
+  "sign": {
+   "candidates_per_image": 811.044,
+   "candidate_recall": 0.36946386946386944,
+   "threshold": 0.25,
+   "final_recall": 0.124,
+   "final_precision": 0.087,
+   "f1": 0.102
+  },
+  "light": {
+   "candidates_per_image": 264.778,
+   "candidate_recall": 0.440625,
+   "threshold": 0.5,
+   "final_recall": 0.174,
+   "final_precision": 0.18600000000000003,
+   "f1": 0.18
+  }
+ },
+ "color_recall": {
+  "traffic_light_red": [
+   59,
+   570
+  ],
+  "traffic_light_yellow": [
+   10,
+   57
+  ],
+  "traffic_light_green": [
+   364,
+   1139
+  ],
+  "traffic_light_unknown": [
+   8,
+   813
+  ]
+ },
+ "examples": {
+  "lights": {
+   "fn": 5,
+   "fp": 7,
+   "tp": 6
+  },
+  "signs": {
+   "fn": 5,
+   "fp": 3,
+   "tp": 5
+  },
+  "car": {
+   "fn": 9,
+   "fp": 11,
+   "tp": 5
+  },
+  "highway": {
+   "fn": 12,
+   "fp": 25,
+   "tp": 4
+  }
+ }
+}

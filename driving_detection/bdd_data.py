@@ -1,8 +1,4 @@
-"""BDD100K data loading shared by lab 2A (model.ipynb) and lab 2B (yolo.ipynb).
-
-Both labs must use exactly the same images, so the split parameters (N_TRAIN, N_DEV, N_TEST, DEV_FRAC, SEED)
-live here and load_splits() returns the same train / dev / test samples in both notebooks.
-"""
+"""BDD100K data loading shared by model.ipynb and yolo.ipynb."""
 
 import json
 import os
@@ -24,13 +20,13 @@ TRAIN_ANNOTATIONS = (
 VAL_IMAGES = DATA_DIR / "val" / "images"
 VAL_ANNOTATIONS = DATA_DIR / "val" / "annotations" / "bdd100k_labels_images_val.json"
 
-N_TRAIN, N_DEV, N_TEST = 1000, 500, 1000  # random images per part; None = all of them
-DEV_FRAC = 0.1  # share of train recording sessions held out for tuning
+# None means all images.
+N_TRAIN, N_DEV, N_TEST = 1000, 500, 1000
+DEV_FRAC = 0.1
 SEED = 0
 IMG_W, IMG_H = 1280, 720
 
-# "unknown" = light whose color is not specified in the annotation (trafficLightColor == "none"),
-# it does not necessarily mean that the light is switched off.
+# "unknown" is a light with no color in the annotation.
 CLASSES = [
     "traffic_sign",
     "traffic_light_red",
@@ -40,31 +36,38 @@ CLASSES = [
 ]
 CLASS_TO_ID = {c: i for i, c in enumerate(CLASSES)}
 
-# One color per class (RGB). Lights are drawn in the color they show.
-CLASS_COLORS = {
-    "traffic_sign": (0, 80, 255),
-    "traffic_light_red": (255, 0, 0),
-    "traffic_light_yellow": (255, 200, 0),
-    "traffic_light_green": (0, 200, 0),
-    "traffic_light_unknown": (150, 150, 150),
-}
 
+def link_or_copy(src, dst):
+    """Hard link a file, or copy it if linking fails.
 
-def _link_or_copy(src, dst):
-    """Hard link src to dst (no extra disk space), or copy it when that is not possible. Existing files stay."""
+    Args:
+        src: Source file path.
+        dst: Destination file path. An existing file is not overwritten.
+
+    Returns:
+        The destination path.
+    """
     if not os.path.exists(dst):
         try:
             os.link(src, dst)
-        except OSError:  # other disk or no hard links on this filesystem
+        except OSError:
             shutil.copy2(src, dst)
     return dst
 
 
 def prepare_data(src=None):
-    """Put BDD100K into DATA_DIR in the layout used here: {train,val}/images/*.jpg,
-    {train,val}/annotations/bdd100k_labels_images_{train,val}.json and test/*.jpg.
-    src: an unpacked copy with that layout; None = download KAGGLE_DATASET with kagglehub
-    (cached in ~/.cache/kagglehub after the first time). Does nothing when the data is already there."""
+    """Prepare the BDD100K dataset in DATA_DIR.
+
+    Args:
+        src: Path to an unpacked copy of the dataset. If None, it is downloaded
+            from Kaggle.
+
+    Returns:
+        The path to the data directory.
+
+    Raises:
+        FileNotFoundError: If the source does not have the expected layout.
+    """
     needed = [TRAIN_IMAGES, TRAIN_ANNOTATIONS, VAL_IMAGES, VAL_ANNOTATIONS]
     if all(p.exists() for p in needed):
         return DATA_DIR
@@ -73,6 +76,7 @@ def prepare_data(src=None):
 
         src = kagglehub.dataset_download(KAGGLE_DATASET)
     src = Path(src)
+    # Check the layout before copying anything.
     missing = [p for p in needed if not (src / p.relative_to(DATA_DIR)).exists()]
     if missing:
         raise FileNotFoundError(
@@ -83,14 +87,22 @@ def prepare_data(src=None):
             shutil.copytree(
                 src / part,
                 DATA_DIR / part,
-                copy_function=_link_or_copy,
+                copy_function=link_or_copy,
                 dirs_exist_ok=True,
             )
     return DATA_DIR
 
 
 def to_class(category, color):
-    """Map a BDD100K (category, trafficLightColor) pair to one of CLASSES."""
+    """Map a BDD100K label to a class name.
+
+    Args:
+        category: Object category, "traffic sign" or "traffic light".
+        color: Traffic light color from the annotation.
+
+    Returns:
+        One of the names in CLASSES.
+    """
     if category == "traffic sign":
         return "traffic_sign"
     return (
@@ -101,13 +113,21 @@ def to_class(category, color):
 
 
 def iter_json_array(path, chunk_size=1 << 24):
-    """Yield the elements of a top-level JSON array one at a time, in constant memory."""
+    """Read a large JSON array one element at a time.
+
+    Args:
+        path: Path to the JSON file.
+        chunk_size: Number of characters read at once.
+
+    Yields:
+        The next element of the array.
+    """
     decoder = json.JSONDecoder()
     with open(path, encoding="utf-8") as f:
         buf = f.read(chunk_size)
         i = buf.index("[") + 1
         while True:
-            while True:  # skip separators, refill buffer when exhausted
+            while True:
                 while i < len(buf) and buf[i] in " \t\r\n,":
                     i += 1
                 if i < len(buf):
@@ -119,7 +139,7 @@ def iter_json_array(path, chunk_size=1 << 24):
                 return
             try:
                 obj, i = decoder.raw_decode(buf, i)
-            except json.JSONDecodeError:  # element is cut by the chunk boundary
+            except json.JSONDecodeError:
                 more = f.read(chunk_size)
                 if not more:
                     raise
@@ -129,11 +149,20 @@ def iter_json_array(path, chunk_size=1 << 24):
 
 
 def load_targets(json_path, cache_dir=CACHE_DIR):
-    """One record per image: {name, attributes, objects: [[x1, y1, x2, y2, category, color], ...]}, signs and
-    lights only. Parsed from the big JSON once, then read from a small cache file."""
+    """Load traffic sign and traffic light annotations.
+
+    Args:
+        json_path: Path to the BDD100K annotation file.
+        cache_dir: Directory for the cached result.
+
+    Returns:
+        A list with one dict per image, with keys "name", "attributes" and
+        "objects" (each object is [x1, y1, x2, y2, category, color]).
+    """
     cache_path = Path(cache_dir) / f"{Path(json_path).stem}_targets.json"
     if cache_path.exists():
         return json.loads(cache_path.read_text())
+    # Parse the large file once and keep only signs and lights.
     targets = []
     for entry in iter_json_array(json_path):
         objects = [
@@ -153,16 +182,24 @@ def load_targets(json_path, cache_dir=CACHE_DIR):
             }
         )
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = cache_path.with_suffix(".tmp")  # write + rename: no half-written cache
+    tmp_path = cache_path.with_suffix(".tmp")
     tmp_path.write_text(json.dumps(targets))
     tmp_path.replace(cache_path)
     return targets
 
 
 def split_train_dev(targets, dev_frac=DEV_FRAC, seed=SEED):
-    """Split targets into (train, dev) by name prefix. Images with the same prefix probably come from one recording
-    session (train has 42110 prefixes for 69863 images), so a per-image split would put near-identical scenes
-    on both sides and inflate dev scores."""
+    """Split targets into train and dev parts.
+
+    Args:
+        targets: Records returned by load_targets().
+        dev_frac: Fraction of recording sessions used for dev.
+        seed: Random seed.
+
+    Returns:
+        A tuple (train, dev).
+    """
+    # Split by name prefix so similar scenes do not land in both parts.
     groups = sorted({t["name"].split("-")[0] for t in targets})
     random.Random(seed).shuffle(groups)
     dev_groups = set(groups[: round(len(groups) * dev_frac)])
@@ -172,7 +209,18 @@ def split_train_dev(targets, dev_frac=DEV_FRAC, seed=SEED):
 
 
 def to_samples(targets, images_dir, n=None, seed=SEED):
-    """n random targets as {file_name: {"path", "boxes" (N, 4) xyxy, "labels" (N,) CLASSES ids, "attributes"}}."""
+    """Convert targets to samples.
+
+    Args:
+        targets: Records returned by load_targets().
+        images_dir: Directory with the images.
+        n: Number of random images to take. If None, all are used.
+        seed: Random seed.
+
+    Returns:
+        A dict mapping file name to a dict with "path", "boxes" (N, 4) in xyxy
+        format, "labels" (N,) class ids and "attributes".
+    """
     if n is not None:
         targets = random.Random(seed).sample(targets, min(n, len(targets)))
     samples = {}
@@ -188,8 +236,18 @@ def to_samples(targets, images_dir, n=None, seed=SEED):
 
 
 def load_splits(n_train=N_TRAIN, n_dev=N_DEV, n_test=N_TEST, seed=SEED):
-    """The train / dev / test samples used in both labs. The official test split has no labels,
-    so the labelled val split is the test set, and dev is held out from train by recording session."""
+    """Load the train, dev and test samples.
+
+    Args:
+        n_train: Number of train images.
+        n_dev: Number of dev images.
+        n_test: Number of test images.
+        seed: Random seed.
+
+    Returns:
+        A tuple (train, dev, test) of sample dicts.
+    """
+    # The official test split has no labels, so val is used as test.
     train_part, dev_part = split_train_dev(load_targets(TRAIN_ANNOTATIONS), seed=seed)
     test_part = load_targets(VAL_ANNOTATIONS)
     return (
@@ -200,6 +258,12 @@ def load_splits(n_train=N_TRAIN, n_dev=N_DEV, n_test=N_TEST, seed=SEED):
 
 
 def print_summary(name, samples):
+    """Print the number of images and boxes per class.
+
+    Args:
+        name: Label shown at the start of the line.
+        samples: Samples returned by to_samples().
+    """
     counts = Counter(CLASSES[c] for s in samples.values() for c in s["labels"])
     print(
         f"{name}: {len(samples)} images, {sum(counts.values())} boxes | "
@@ -208,18 +272,18 @@ def print_summary(name, samples):
 
 
 def load_image(sample):
-    """The sample's image as an RGB array (H, W, 3)."""
+    """Load the image of a sample.
+
+    Args:
+        sample: A single sample dict.
+
+    Returns:
+        An RGB array of shape (H, W, 3).
+
+    Raises:
+        FileNotFoundError: If the image cannot be read.
+    """
     img = cv2.imread(str(sample["path"]))
     if img is None:
         raise FileNotFoundError(sample["path"])
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-
-
-def draw_boxes(img, boxes, colors, thickness=2):
-    """Draw xyxy boxes on a copy of the image. colors: one RGB tuple for all boxes or one per box."""
-    if isinstance(colors, tuple):
-        colors = [colors] * len(boxes)
-    out = img.copy()
-    for (x1, y1, x2, y2), color in zip(boxes, colors):
-        cv2.rectangle(out, (int(x1), int(y1)), (int(x2), int(y2)), color, thickness)
-    return out
