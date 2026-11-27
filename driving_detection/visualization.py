@@ -69,6 +69,21 @@ def pick_samples(samples, n=4, seed=0, where=None):
     return random.Random(seed).sample(pool, min(n, len(pool)))
 
 
+def is_busy(sample, min_signs=3, min_lights=3):
+    """Check if an image has enough signs and lights to be a useful example.
+
+    Args:
+        sample: A single sample dict.
+        min_signs: Minimum number of annotated signs.
+        min_lights: Minimum number of annotated lights.
+
+    Returns:
+        True if the image has at least that many of both.
+    """
+    signs = (sample["labels"] == 0).sum()
+    return signs >= min_signs and len(sample["labels"]) - signs >= min_lights
+
+
 def plot_grid(items, plot, cols=2, legend=None):
     """Show one subplot per item.
 
@@ -211,26 +226,6 @@ def show_crops(crops, titles, cols=8, title=None):
     if title:
         plt.suptitle(title, fontsize=10)
     plt.show()
-
-
-def plot_threshold_sweep(ax, sweep, chosen, title):
-    """Draw precision, recall and F1 against the confidence threshold.
-
-    Args:
-        ax: Matplotlib axes.
-        sweep: DataFrame indexed by threshold, with "precision", "recall"
-            and "f1" columns.
-        chosen: Threshold marked with a dashed line.
-        title: Chart title.
-    """
-    for column, color in zip(["precision", "recall", "f1"], SERIES_COLORS):
-        ax.plot(sweep.index, sweep[column], color=color, linewidth=2, label=column)
-    ax.axvline(chosen, color="gray", linestyle="--", linewidth=1)
-    ax.set(xlabel="confidence threshold", ylim=(0, 1))
-    ax.set_title(f"{title}: best F1 at {chosen:.2f}", fontsize=10)
-    ax.grid(alpha=0.25)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, fontsize=8)
 
 
 def plot_training_curves(results):

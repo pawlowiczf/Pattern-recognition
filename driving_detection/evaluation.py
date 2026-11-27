@@ -154,26 +154,6 @@ def print_results(results, confusion=None):
         print(confusion)
 
 
-def preds_from_gt(samples):
-    """Build fake predictions equal to the ground truth.
-
-    Args:
-        samples: Dict of samples.
-
-    Returns:
-        Predictions in the format expected by evaluate().
-    """
-    return {
-        name: {
-            "boxes": s["boxes"],
-            "scores": np.ones(len(s["boxes"])),
-            "labels": DET_OF_CLASS[s["labels"]],
-            "colors": np.maximum(s["labels"] - 1, 0),
-        }
-        for name, s in samples.items()
-    }
-
-
 def save_predictions(preds, path):
     """Save predictions as JSON, one list of boxes per image.
 
@@ -203,20 +183,17 @@ def save_predictions(preds, path):
     Path(path).write_text(json.dumps(saved))
 
 
-def load_predictions(path, lights_only=False):
+def load_predictions(path):
     """Read predictions written by save_predictions().
 
     Args:
         path: JSON file.
-        lights_only: If True, traffic signs are dropped.
 
     Returns:
         Predictions in the format expected by evaluate().
     """
     preds = {}
     for name, items in json.loads(Path(path).read_text()).items():
-        if lights_only:
-            items = [p for p in items if p["class"] != "traffic_sign"]
         is_light = [p["class"] != "traffic_sign" for p in items]
         preds[name] = {
             "boxes": np.array([p["box"] for p in items], np.float32).reshape(-1, 4),
@@ -233,20 +210,21 @@ def load_predictions(path, lights_only=False):
     return preds
 
 
-def found_light_colors(pred, sample, iou_thr=0.5):
-    """Map every annotated light that a method localised to its predicted color.
+def color_scores(confusion):
+    """Color accuracy and macro-F1 from a confusion matrix.
 
     Args:
-        pred: Predictions of one image, in the format expected by evaluate().
-        sample: A single sample dict.
-        iou_thr: Minimum IoU of a match.
+        confusion: Square matrix of counts, rows are true colors.
 
     Returns:
-        A dict {index among the annotated lights of the image: COLOR_CLASSES id}.
+        A dict with "accuracy" and "macro_f1". Macro-F1 averages over the
+        colors that occur in the ground truth.
     """
-    gt = sample["boxes"][sample["labels"] > 0]
-    is_light = pred["labels"] == 1
-    matched = match_boxes(
-        pred["boxes"][is_light], pred["scores"][is_light], gt, iou_thr
-    )
-    return {int(j): int(c) for j, c in zip(matched, pred["colors"][is_light]) if j >= 0}
+    confusion = np.asarray(confusion)
+    tp = np.diag(confusion)
+    true, pred = confusion.sum(axis=1), confusion.sum(axis=0)
+    f1 = 2 * tp / np.maximum(true + pred, 1)
+    return {
+        "accuracy": tp.sum() / max(confusion.sum(), 1),
+        "macro_f1": f1[true > 0].mean() if (true > 0).any() else 0.0,
+    }

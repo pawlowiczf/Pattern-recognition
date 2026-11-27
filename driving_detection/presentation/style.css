@@ -298,11 +298,96 @@ figcaption b {
   margin-top: 0.5rem;
 }
 
+.slidev-layout table.compact {
+  font-size: 0.74rem;
+}
+.slidev-layout table.compact th,
+.slidev-layout table.compact td {
+  padding: 0.19rem 0.45rem;
+}
+/* The chosen or total row of a table. */
+.slidev-layout tr.best td {
+  background: #eef5fd;
+  font-weight: 700;
+}
+
+/* Wrong colors: one row of small tiles. */
+.errors {
+  display: grid;
+  grid-template-columns: repeat(6, 80px);
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.conclusions {
+  align-items: stretch;
+}
+.conclusions .card {
+  padding: 0.9rem 1.1rem;
+  font-size: 0.86rem;
+}
+
 .slidev-layout pre.shiki,
 .slidev-layout .slidev-code {
   font-size: 0.62rem !important;
   line-height: 1.45 !important;
   padding: 0.6rem 0.7rem !important;
   margin: 0 !important;
+}
+/* The two code blocks compared side by side have one height. */
+.slidev-layout .raw .slidev-code {
   min-height: 150px;
+}
+
+/* ---------- Feature extraction. */
+
+.features figure img {
+  height: 150px;
+}
+.slidev-layout h3.flow-title {
+  margin-bottom: -0.45rem;
+}
+
+/* Parts of a feature vector drawn as one bar. */
+.vectors {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.4rem var(--gap);
+  align-items: center;
+}
+.vector {
+  display: flex;
+  gap: 2px;
+}
+.vector span {
+  font-size: 0.72rem;
+  text-align: center;
+  padding: 0.25rem 0;
+  border-radius: 3px;
+}
+.vector .v-hog { background: #d6e6f8; }
+.vector .v-hsv { background: #fbdfcf; }
+.vector .v-geo { background: #d3f0e4; }
+.vector .v-extra { background: #ececec; }
+
+/* The crop and its mask, side by side. */
+.pair {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+}
+.slidev-layout .pair img {
+  height: 120px;
+  width: auto;
+  margin: 0 auto;
+}
+.card.stack {
+  gap: 0.5rem;
+}
+.card.stack h3 {
+  margin: 0;
+}
+.errors figcaption {
+  font-size: 0.66rem;
+  white-space: nowrap;
 }

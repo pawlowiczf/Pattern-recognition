@@ -6,7 +6,7 @@
     "dev": "slidev slides.md --open",
     "build": "slidev build slides.md",
     "export": "slidev export slides.md --output prezentacja.pdf",
-    "figures": "../../.venv/bin/python make_figures.py"
+    "figures": "../../.venv/bin/python make_figures.py && ../../.venv/bin/python make_yolo_figures.py"
   },
   "dependencies": {
     "@slidev/cli": "^53.1.0",
