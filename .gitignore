@@ -227,3 +227,4 @@ __marimo__/
 /driving_detection/models
 /driving_detection/predictions
 /driving_detection/yolo26n.pt
+/driving_detection/runs
